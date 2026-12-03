@@ -97,4 +97,18 @@ public class ClaseController {
         claseService.eliminar(id);
         return "redirect:/clases?mensaje=Clase eliminada correctamente";
     }
+
+    // 5. Matricular cliente en una clase (validación en ClaseService)
+    @PostMapping("/{id}/matricular")
+    public String matricularClase(@PathVariable Long id,
+                                  java.security.Principal principal,
+                                  org.springframework.web.servlet.mvc.support.RedirectAttributes redirectAttributes) {
+        try {
+            claseService.matricularCliente(id, principal.getName());
+            redirectAttributes.addFlashAttribute("mensaje", "Matrícula realizada con éxito.");
+        } catch (IllegalArgumentException e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/clases";
+    }
 }

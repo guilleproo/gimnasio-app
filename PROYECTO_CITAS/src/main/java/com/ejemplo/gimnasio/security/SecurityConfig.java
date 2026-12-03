@@ -2,6 +2,7 @@ package com.ejemplo.gimnasio.security;
 
 import java.util.concurrent.ExecutionException;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -9,19 +10,16 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
-import org.springframework.beans.factory.annotation.Value;
-
-
-@Configuration 
+@Configuration
 public class SecurityConfig {
-    
+
     @Value("${app.security.enabled:true}")
-    private boolean securityEnabled; 
+    private boolean securityEnabled;
 
     @Bean
-    public SecurityFilterChain filterChain (HttpSecurity http) throws ExecutionException{
+    public SecurityFilterChain filterChain(HttpSecurity http) throws ExecutionException {
 
-        if (!securityEnabled){
+        if (!securityEnabled) {
             http
                 .authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
                 .csrf(csrf -> csrf.disable())
@@ -30,13 +28,16 @@ public class SecurityConfig {
         }
 
         http
-            .authorizeHttpRequests(auth -> auth 
-                .requestMatchers("/login","/recuperar", "/h2-console/**", "/css/**", "/js/**").permitAll()
+            .authorizeHttpRequests(auth -> auth
+                .requestMatchers("/login", "/recuperar", "/h2-console/**", "/css/**", "/js/**").permitAll()
                 .requestMatchers("/usuarios/nuevo", "/usuarios/guardar", "/usuarios/*/editar", "/usuarios/*/actualizar", "/usuarios/*/eliminar").hasRole("ENTRENADOR")
                 .requestMatchers("/usuarios", "/usuarios/**").authenticated()
-                .anyRequest().authenticated() 
+                .requestMatchers("/pagos/registrar", "/pagos/morosos").hasAnyRole("ADMIN", "ENTRENADOR")
+                .requestMatchers("/pagos/mi-membresia").hasRole("CLIENTE")
+                .requestMatchers("/clases/*/matricular").hasRole("CLIENTE")
+                .requestMatchers("/clases", "/clases/**").authenticated()
+                .anyRequest().authenticated()
             )
-
             .formLogin(form -> form
                 .loginPage("/login")
                 .defaultSuccessUrl("/usuarios", true)
@@ -47,7 +48,6 @@ public class SecurityConfig {
                 .logoutSuccessUrl("/login?logout")
                 .permitAll()
             )
-
             .csrf(csrf -> csrf.ignoringRequestMatchers("/h2-console/**"))
             .headers(h -> h.frameOptions(f -> f.sameOrigin()));
 
@@ -55,8 +55,7 @@ public class SecurityConfig {
     }
 
     @Bean
-    public PasswordEncoder passwordEncoder(){
+    public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
-    
 }

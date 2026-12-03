@@ -10,8 +10,8 @@
     <nav class="navbar navbar-dark bg-dark px-3 justify-content-between">
         <div class="d-flex align-items-center gap-3">
             <span class="navbar-brand mb-0 h1">Módulo de Clases</span>
-            <!-- Enlace para volver a la lista de usuarios -->
             <a th:href="@{/usuarios}" class="btn btn-outline-light btn-sm">← Volver a Usuarios</a>
+            <a sec:authorize="hasRole('CLIENTE')" th:href="@{/pagos/mi-membresia}" class="btn btn-outline-info btn-sm">Mi Membresía</a>
         </div>
         <div class="d-flex align-items-center gap-3">
             <span class="text-white">Hola, <b sec:authentication="name"></b></span>
@@ -23,11 +23,11 @@
 
 <div class="container mt-4">
     <div th:if="${param.mensaje}" class="alert alert-success" th:text="${param.mensaje}"></div>
+    <div th:if="${mensaje}" class="alert alert-success" th:text="${mensaje}"></div>
     <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
 
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h4 class="mb-0">Clases Programadas (Crossfit, Yoga, Zumba)</h4>
-        <!-- Solo el ENTRENADOR puede crear nuevas clases -->
         <a sec:authorize="hasRole('ENTRENADOR')" th:href="@{/clases/nueva}" class="btn btn-primary">+ Nueva Clase</a>
     </div>
 
@@ -40,7 +40,7 @@
                 <th>Inicio</th>
                 <th>Fin (1 hora)</th>
                 <th>Cupo Máximo</th>
-                <th sec:authorize="hasRole('ENTRENADOR')">Acciones</th>
+                <th sec:authorize="hasAnyRole('ENTRENADOR', 'CLIENTE')">Acciones</th>
             </tr>
         </thead>
         <tbody>
@@ -55,8 +55,13 @@
                 <td>
                     <span class="badge bg-secondary" th:text="${c.cupoMaximo} + ' personas'"></span>
                 </td>
-                <td sec:authorize="hasRole('ENTRENADOR')">
-                    <form th:action="@{/clases/{id}/eliminar(id=${c.id})}" method="post" class="d-inline"
+                <td sec:authorize="hasAnyRole('ENTRENADOR', 'CLIENTE')">
+                    <form sec:authorize="hasRole('CLIENTE')"
+                          th:action="@{/clases/{id}/matricular(id=${c.id})}" method="post" class="d-inline">
+                        <button type="submit" class="btn btn-sm btn-success">Matricular</button>
+                    </form>
+                    <form sec:authorize="hasRole('ENTRENADOR')"
+                          th:action="@{/clases/{id}/eliminar(id=${c.id})}" method="post" class="d-inline"
                           onsubmit="return confirm('¿Desea eliminar esta clase?');">
                         <button class="btn btn-sm btn-danger">Eliminar</button>
                     </form>

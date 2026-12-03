@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Consultar Clientes Morosos</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="container mt-4">
+
+    <h2>Consultar Clientes Morosos</h2>
+
+    <table class="table table-bordered table-striped mt-3">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nombre del Cliente</th>
+                <th>Ultimo pago</th>
+                <th>Vencimiento</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="m : ${morosos}">
+                <td th:text="${m.id}"></td>
+                <td th:text="${m.nombre}"></td>
+                <td th:text="${m.ultimoPago != null ? m.ultimoPago : 'Sin registro'}"></td>
+                <td th:text="${m.proximoVencimiento}"></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(morosos)}">
+                <td colspan="4" class="text-center">No hay clientes morosos.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <a th:href="@{/}" class="btn btn-secondary">Volver</a>
+
+</body>
+</html>

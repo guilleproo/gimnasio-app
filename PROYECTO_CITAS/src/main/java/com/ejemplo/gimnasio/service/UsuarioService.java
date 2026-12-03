@@ -34,7 +34,7 @@ public class UsuarioService {
                 .orElseThrow(() -> new IllegalArgumentException("Usuario no encontrado: " + id));
     }
 
-    // CREAR USUARIOS 
+        // CREAR USUARIOS 
     @Transactional 
     public Usuario crear(Usuario usuario){
         if (repo.existsByUsername(usuario.getUsername())){
@@ -49,6 +49,11 @@ public class UsuarioService {
             throw new IllegalArgumentException("La contrasena es obligatoria!");
         }
         usuario.setPassword(passwordEncoder.encode(usuario.getPassword()));
+
+        if (usuario.getEstadoMembresia() == null || usuario.getEstadoMembresia().isBlank()) {
+            usuario.setEstadoMembresia("MOROSO");
+        }
+
         return repo.save(usuario);
     }
 

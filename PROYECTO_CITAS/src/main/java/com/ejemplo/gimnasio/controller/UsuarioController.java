@@ -38,7 +38,7 @@ public class UsuarioController {
             model.addAttribute("usuario", usuario);
             return "usuarios/detalle";
         } catch (IllegalArgumentException e) {
-            // Maneja el ID que no existe mostrando un mensaje amigable y redirigiendo a la lista
+            // Maneja el ID
             flash.addFlashAttribute("error", "El usuario con ID " + id + " no existe.");
             return "redirect:/usuarios";
         }

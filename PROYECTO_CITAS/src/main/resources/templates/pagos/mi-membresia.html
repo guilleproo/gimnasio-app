@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Mi Membresía</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="container mt-4">
+
+    <h2>Mi Membresía</h2>
+
+    <div class="card mt-3">
+        <div class="card-body">
+            <p><strong>Cliente:</strong> <span th:text="${cliente.nombre}"></span></p>
+            <p><strong>Estado:</strong> <span th:text="${cliente.estadoMembresia}"></span></p>
+            <p><strong>Último pago:</strong> <span th:text="${cliente.ultimoPago != null ? cliente.ultimoPago : 'Sin registro'}"></span></p>
+            <p><strong>Monto:</strong> <span th:text="${cliente.ultimoMonto != null ? cliente.ultimoMonto : '0.00'}"></span></p>
+            <p><strong>Próximo vencimiento:</strong> <span th:text="${cliente.proximoVencimiento != null ? cliente.proximoVencimiento : 'Sin registro'}"></span></p>
+        </div>
+    </div>
+
+    <h4 class="mt-4">Historial de pagos</h4>
+
+    <table class="table table-bordered table-striped mt-2">
+        <thead>
+            <tr>
+                <th>Fecha</th>
+                <th>Monto</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="p : ${historial}">
+                <td th:text="${p.fechaPago}"></td>
+                <td th:text="${p.monto}"></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(historial)}">
+                <td colspan="2" class="text-center">No hay pagos registrados.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <a th:href="@{/}" class="btn btn-secondary">Volver</a>
+
+</body>
+</html>

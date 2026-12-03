@@ -8,10 +8,12 @@
 </head>
 <body>
  <nav class="navbar navbar-dark bg-dark px-3 justify-content-between">
-        <div class="d-flex align-items-center gap-3">
+        <div class="d-flex align-items-center gap-2 flex-wrap">
             <span class="navbar-brand mb-0 h1">Gestión de Clientes y Entrenadores</span>
-            <!-- Enlace rápido a Clases -->
             <a th:href="@{/clases}" class="btn btn-outline-light btn-sm">Ver Clases 🏋️‍♂️</a>
+            <a sec:authorize="hasAnyRole('ADMIN', 'ENTRENADOR')" th:href="@{/pagos/registrar}" class="btn btn-outline-success btn-sm">Registrar Pagos</a>
+            <a sec:authorize="hasAnyRole('ADMIN', 'ENTRENADOR')" th:href="@{/pagos/morosos}" class="btn btn-outline-warning btn-sm">Clientes Morosos</a>
+            <a sec:authorize="hasRole('CLIENTE')" th:href="@{/pagos/mi-membresia}" class="btn btn-outline-info btn-sm">Mi Membresía</a>
         </div>
         <div class="d-flex align-items-center gap-3">
             <span class="text-white">Hola, <b sec:authentication="name"></b></span>
