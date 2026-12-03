@@ -9,7 +9,9 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.security.Principal;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -39,37 +41,37 @@ public class ClaseController {
         Clase clase = new Clase();
         // Valor por defecto para el cupo estricto
         clase.setCupoMaximo(5);
-        
+
         model.addAttribute("clase", clase);
         model.addAttribute("modo", "crear");
-        
+
         // Filtrar y enviar solo los usuarios que sean ENTRENADORES activos
         List<Usuario> entrenadores = usuarioService.listar(null).stream()
                 .filter(u -> "ENTRENADOR".equals(u.getRol()) && u.isActivo())
                 .collect(Collectors.toList());
         model.addAttribute("entrenadores", entrenadores);
-        
+
         // Lista fija de tipos de clases permitidos
         model.addAttribute("tiposClases", List.of("Crossfit", "Yoga", "Zumba"));
-        
+
         return "clases/formulario";
     }
 
     // 3. Guardar la nueva clase
     @PostMapping("/guardar")
-    public String guardarClase(@Valid @ModelAttribute("clase") Clase clase, 
-                               BindingResult result, 
+    public String guardarClase(@Valid @ModelAttribute("clase") Clase clase,
+                               BindingResult result,
                                Model model) {
         if (result.hasErrors()) {
             model.addAttribute("modo", "crear");
-            
+
             // Recargar entrenadores y tipos en caso de error
             List<Usuario> entrenadores = usuarioService.listar(null).stream()
                     .filter(u -> "ENTRENADOR".equals(u.getRol()) && u.isActivo())
                     .collect(Collectors.toList());
             model.addAttribute("entrenadores", entrenadores);
             model.addAttribute("tiposClases", List.of("Crossfit", "Yoga", "Zumba"));
-            
+
             return "clases/formulario";
         }
 
@@ -78,13 +80,13 @@ public class ClaseController {
         } catch (IllegalArgumentException e) {
             model.addAttribute("error", e.getMessage());
             model.addAttribute("modo", "crear");
-            
+
             List<Usuario> entrenadores = usuarioService.listar(null).stream()
                     .filter(u -> "ENTRENADOR".equals(u.getRol()) && u.isActivo())
                     .collect(Collectors.toList());
             model.addAttribute("entrenadores", entrenadores);
             model.addAttribute("tiposClases", List.of("Crossfit", "Yoga", "Zumba"));
-            
+
             return "clases/formulario";
         }
 
@@ -101,11 +103,25 @@ public class ClaseController {
     // 5. Matricular cliente en una clase (validación en ClaseService)
     @PostMapping("/{id}/matricular")
     public String matricularClase(@PathVariable Long id,
-                                  java.security.Principal principal,
-                                  org.springframework.web.servlet.mvc.support.RedirectAttributes redirectAttributes) {
+                                  Principal principal,
+                                  RedirectAttributes redirectAttributes) {
         try {
             claseService.matricularCliente(id, principal.getName());
             redirectAttributes.addFlashAttribute("mensaje", "Matrícula realizada con éxito.");
+        } catch (IllegalArgumentException e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/clases";
+    }
+
+    // 6. Quitar matrícula de un cliente en una clase (delegado a ClaseService)
+    @PostMapping("/{claseId}/matriculados/{usuarioId}/quitar")
+    public String quitarMatricula(@PathVariable Long claseId,
+                                  @PathVariable Long usuarioId,
+                                  RedirectAttributes redirectAttributes) {
+        try {
+            claseService.desmatricularCliente(claseId, usuarioId);
+            redirectAttributes.addFlashAttribute("mensaje", "Matrícula removida correctamente.");
         } catch (IllegalArgumentException e) {
             redirectAttributes.addFlashAttribute("error", e.getMessage());
         }

@@ -39,7 +39,8 @@
                 <th>Entrenador Encargado</th>
                 <th>Inicio</th>
                 <th>Fin (1 hora)</th>
-                <th>Cupo Máximo</th>
+                <th>Matriculados / Cupo</th>
+                <th>Clientes Matriculados</th>
                 <th sec:authorize="hasAnyRole('ENTRENADOR', 'CLIENTE')">Acciones</th>
             </tr>
         </thead>
@@ -53,7 +54,24 @@
                 <td th:text="${#temporals.format(c.fechaHoraInicio, 'dd/MM/yyyy HH:mm')}"></td>
                 <td th:text="${#temporals.format(c.fechaHoraFin, 'dd/MM/yyyy HH:mm')}"></td>
                 <td>
-                    <span class="badge bg-secondary" th:text="${c.cupoMaximo} + ' personas'"></span>
+                    <span class="badge"
+                          th:classappend="${#lists.size(c.matriculados) >= c.cupoMaximo} ? 'bg-danger' : 'bg-secondary'"
+                          th:text="${#lists.size(c.matriculados)} + ' / ' + ${c.cupoMaximo}"></span>
+                </td>
+                <td>
+                    <span th:if="${#lists.isEmpty(c.matriculados)}" class="text-muted small">Sin matriculados</span>
+                    <ul class="list-unstyled mb-0" th:if="${not #lists.isEmpty(c.matriculados)}">
+                        <li th:each="m : ${c.matriculados}" class="d-flex align-items-center justify-content-between gap-2 mb-1">
+                            <span class="small" th:text="${m.nombre} + ' (' + ${m.username} + ')'"></span>
+                            <form sec:authorize="hasRole('ENTRENADOR')"
+                                  th:action="@{/clases/{claseId}/matriculados/{usuarioId}/quitar(claseId=${c.id},usuarioId=${m.id})}"
+                                  method="post"
+                                  class="d-inline"
+                                  onsubmit="return confirm('¿Desea quitar la matrícula de este usuario?');">
+                                <button type="submit" class="btn btn-outline-danger btn-sm py-0 px-2">Quitar</button>
+                            </form>
+                        </li>
+                    </ul>
                 </td>
                 <td sec:authorize="hasAnyRole('ENTRENADOR', 'CLIENTE')">
                     <form sec:authorize="hasRole('CLIENTE')"
@@ -68,7 +86,7 @@
                 </td>
             </tr>
             <tr th:if="${#lists.isEmpty(clases)}">
-                <td colspan="7" class="text-center text-muted">No hay clases programadas en este momento</td>
+                <td colspan="8" class="text-center text-muted">No hay clases programadas en este momento</td>
             </tr>
         </tbody>
     </table>

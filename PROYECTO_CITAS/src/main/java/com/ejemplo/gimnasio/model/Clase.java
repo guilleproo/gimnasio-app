@@ -4,6 +4,8 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.Future;
 import jakarta.validation.constraints.NotNull;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "clases")
@@ -27,7 +29,15 @@ public class Clase {
 
     private LocalDateTime fechaHoraFin; // Se calcula automaticamente (+1 hora)
 
-    private int cupoMaximo = 5; // Ccupo maximo 5 personas
+    private int cupoMaximo = 5; // Cupo maximo 5 personas
+
+    @ManyToMany
+    @JoinTable(
+        name = "clase_matriculas",
+        joinColumns = @JoinColumn(name = "clase_id"),
+        inverseJoinColumns = @JoinColumn(name = "usuario_id")
+    )
+    private List<Usuario> matriculados = new ArrayList<>();
 
     // Constructor vacío
     public Clase() {}
@@ -95,5 +105,13 @@ public class Clase {
 
     public void setCupoMaximo(int cupoMaximo) {
         this.cupoMaximo = cupoMaximo;
+    }
+
+    public List<Usuario> getMatriculados() {
+        return matriculados;
+    }
+
+    public void setMatriculados(List<Usuario> matriculados) {
+        this.matriculados = matriculados;
     }
 }

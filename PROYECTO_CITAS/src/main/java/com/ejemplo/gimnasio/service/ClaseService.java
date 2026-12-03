@@ -66,7 +66,29 @@ public class ClaseService {
             throw new IllegalArgumentException("No puede matricular la clase porque se encuentra MOROSO.");
         }
 
-        // Aquí se registra la matrícula si el cliente está ACTIVO
+        boolean yaMatriculado = clase.getMatriculados().stream()
+                .anyMatch(u -> u.getId().equals(cliente.getId()));
+        if (yaMatriculado) {
+            throw new IllegalArgumentException("Ya se encuentra matriculado en esta clase.");
+        }
+
+        if (clase.getMatriculados().size() >= clase.getCupoMaximo()) {
+            throw new IllegalArgumentException("La clase ya alcanzó su cupo máximo de " + clase.getCupoMaximo() + " personas.");
+        }
+
+        clase.getMatriculados().add(cliente);
+        claseRepository.save(clase);
+    }
+
+    @Transactional
+    public void desmatricularCliente(Long claseId, Long usuarioId) {
+        Clase clase = buscarPorId(claseId);
+
+        boolean eliminado = clase.getMatriculados().removeIf(u -> u.getId().equals(usuarioId));
+        if (!eliminado) {
+            throw new IllegalArgumentException("El usuario no está matriculado en esta clase.");
+        }
+
         claseRepository.save(clase);
     }
 

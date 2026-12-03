@@ -1,7 +1,5 @@
 package com.ejemplo.gimnasio.security;
 
-import java.util.concurrent.ExecutionException;
-
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -17,7 +15,7 @@ public class SecurityConfig {
     private boolean securityEnabled;
 
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http) throws ExecutionException {
+    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
 
         if (!securityEnabled) {
             http
@@ -35,6 +33,7 @@ public class SecurityConfig {
                 .requestMatchers("/pagos/registrar", "/pagos/morosos").hasAnyRole("ADMIN", "ENTRENADOR")
                 .requestMatchers("/pagos/mi-membresia").hasRole("CLIENTE")
                 .requestMatchers("/clases/*/matricular").hasRole("CLIENTE")
+                .requestMatchers("/clases/*/matriculados/*/quitar").hasRole("ENTRENADOR")
                 .requestMatchers("/clases", "/clases/**").authenticated()
                 .anyRequest().authenticated()
             )
