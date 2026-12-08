@@ -27,7 +27,7 @@ public class ClaseController {
         this.usuarioService = usuarioService;
     }
 
-    // 1. Listar todas las clases
+    // LISTAR TODAS LAS CLASES
     @GetMapping
     public String listarClases(Model model) {
         List<Clase> clases = claseService.listarTodas();
@@ -35,7 +35,7 @@ public class ClaseController {
         return "clases/lista";
     }
 
-    // 2. Formulario para crear una nueva clase
+    // FORM CREAR NUEVA CLASE
     @GetMapping("/nueva")
     public String mostrarFormularioCrear(Model model) {
         Clase clase = new Clase();
@@ -57,7 +57,7 @@ public class ClaseController {
         return "clases/formulario";
     }
 
-    // 3. Guardar la nueva clase
+    // GUARDA NUEVA CLASE
     @PostMapping("/guardar")
     public String guardarClase(@Valid @ModelAttribute("clase") Clase clase,
                                BindingResult result,
@@ -93,14 +93,14 @@ public class ClaseController {
         return "redirect:/clases?mensaje=Clase creada con exito";
     }
 
-    // 4. Eliminar una clase
+    // ELIMINA CLASE
     @PostMapping("/{id}/eliminar")
     public String eliminarClase(@PathVariable Long id) {
         claseService.eliminar(id);
         return "redirect:/clases?mensaje=Clase eliminada correctamente";
     }
 
-    // 5. Matricular cliente en una clase (validación en ClaseService)
+    // MATRICULAR A UN CLIENTE
     @PostMapping("/{id}/matricular")
     public String matricularClase(@PathVariable Long id,
                                   Principal principal,
@@ -114,7 +114,7 @@ public class ClaseController {
         return "redirect:/clases";
     }
 
-    // 6. Quitar matrícula de un cliente en una clase (delegado a ClaseService)
+    // QUITAR MATRICULA A UN CLIENTE
     @PostMapping("/{claseId}/matriculados/{usuarioId}/quitar")
     public String quitarMatricula(@PathVariable Long claseId,
                                   @PathVariable Long usuarioId,

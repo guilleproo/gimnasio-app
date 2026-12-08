@@ -35,7 +35,7 @@ public class Usuario {
     private String rol = "USER";
 
     @NotBlank(message = "El teléfono es requerido!")
-    @Pattern(regexp = "\\d{8}", message = "El teléfono debe tener 8 dígitos")
+    @Pattern(regexp = "\\d{8}", message = "El teléfono debe tener 8 digitos")
     @Column(nullable = false)
     private String telefono;
 
@@ -48,7 +48,7 @@ public class Usuario {
 
     private LocalDate proximoVencimiento;
 
-    // Estado de pago de membresía: inicia en "MOROSO" hasta registrar un pago válido en PagoService
+    // Estado de pago de membresia: inicia en "MOROSO" hasta registrar un pago valido en PagoService
     private String estadoMembresia = "MOROSO";
 
     public Usuario() {}

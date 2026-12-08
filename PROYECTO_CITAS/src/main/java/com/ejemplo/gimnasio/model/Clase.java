@@ -97,7 +97,7 @@ public class Clase {
         return fechaHoraFin;
     }
 
-    // No hay setter publico para fechaHoraFin, ya que se calcula automaticamente
+    // No hay setter publico para fecha Hora Fin, ya que se calcula automaticamente
 
     public int getCupoMaximo() {
         return cupoMaximo;

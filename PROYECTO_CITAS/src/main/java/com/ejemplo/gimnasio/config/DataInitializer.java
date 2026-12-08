@@ -32,7 +32,7 @@ public class DataInitializer {
                 usuarioService.crear(new Usuario("Guillermo Entrenador", "guille", "guillepro@gimnasio.com", "admin123", "ENTRENADOR", "88888888"));
                 usuarioService.crear(new Usuario("Maria Cliente", "maria", "maria1@gimnasio.com", "maria123", "CLIENTE", "77777777"));
 
-                // Cliente al día con pago de 15000 hoy
+                // Este es un cliente al dia con pago 3 DIC
                 Usuario clienteAlDia = usuarioService.crear(
                         new Usuario("Carlos Cliente", "carlos", "carlos1@gimnasio.com", "carlos123", "CLIENTE", "70000001")
                 );
