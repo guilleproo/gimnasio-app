@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -72,6 +73,10 @@ public class ClaseService {
             throw new IllegalArgumentException("Ya se encuentra matriculado en esta clase.");
         }
 
+        if (tieneChoqueHorario(cliente.getId(), clase)) {
+            throw new IllegalArgumentException("Ya tienes otra clase agendada en ese mismo horario o con traslape.");
+        }
+
         if (clase.getMatriculados().size() >= clase.getCupoMaximo()) {
             throw new IllegalArgumentException("La clase ya alcanzó su cupo máximo de " + clase.getCupoMaximo() + " personas.");
         }
@@ -94,5 +99,36 @@ public class ClaseService {
 
     public void eliminar(Long id) {
         claseRepository.deleteById(id);
+    }
+
+    private boolean tieneChoqueHorario(Long usuarioId, Clase claseObjetivo) {
+        LocalDateTime inicioObjetivo = claseObjetivo.getFechaHoraInicio();
+        LocalDateTime finObjetivo = obtenerHoraFin(claseObjetivo);
+
+        if (inicioObjetivo == null || finObjetivo == null) {
+            return false;
+        }
+
+        return claseRepository.findAll().stream()
+                .filter(otra -> !otra.getId().equals(claseObjetivo.getId()))
+                .filter(otra -> otra.getMatriculados().stream()
+                        .anyMatch(u -> u.getId().equals(usuarioId)))
+                .anyMatch(otra -> {
+                    LocalDateTime inicioOtra = otra.getFechaHoraInicio();
+                    LocalDateTime finOtra = obtenerHoraFin(otra);
+                    if (inicioOtra == null || finOtra == null) {
+                        return false;
+                    }
+                    return inicioObjetivo.isBefore(finOtra) && finObjetivo.isAfter(inicioOtra);
+                });
+    }
+
+    private LocalDateTime obtenerHoraFin(Clase clase) {
+        if (clase.getFechaHoraFin() != null) {
+            return clase.getFechaHoraFin();
+        }
+        return clase.getFechaHoraInicio() != null
+                ? clase.getFechaHoraInicio().plusHours(1)
+                : null;
     }
 }

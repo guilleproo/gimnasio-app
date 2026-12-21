@@ -35,6 +35,7 @@ public class SecurityConfig {
                 .requestMatchers("/clases/*/matricular").hasRole("CLIENTE")
                 .requestMatchers("/clases/*/matriculados/*/quitar").hasRole("ENTRENADOR")
                 .requestMatchers("/clases", "/clases/**").authenticated()
+                .requestMatchers("/reportes", "/reportes/**").hasAnyRole("ADMIN", "ENTRENADOR")
                 .anyRequest().authenticated()
             )
             .formLogin(form -> form
