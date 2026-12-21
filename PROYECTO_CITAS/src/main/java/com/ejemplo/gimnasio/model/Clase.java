@@ -1,3 +1,13 @@
+/* 
+* Universidad Central 
+* Curso: Programación de Lenguajes de Cuarta Generación 
+* Proyecto: Sistema de Reserva de Clases de Gimnasio 
+* Integrantes: GUILLERMO ARTURO CORRALES GIAMMATTEI Cedula 1-1780-0639 
+* Archivo: Clase.java 
+* Descripción: Representa los datos de Clases 
+* Fecha: 22/12/2026 
+*/
+
 package com.ejemplo.gimnasio.model;
 
 import jakarta.persistence.*;

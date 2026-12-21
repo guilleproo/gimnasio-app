@@ -1,3 +1,13 @@
+/* 
+* Universidad Central 
+* Curso: Programación de Lenguajes de Cuarta Generación 
+* Proyecto: Sistema de Reserva de Clases de Gimnasio 
+* Integrantes: GUILLERMO ARTURO CORRALES GIAMMATTEI Cedula 1-1780-0639 
+* Archivo: SecurityConfig.java 
+* Descripción: Representa la seguridad de la aplicación
+* Fecha: 22/12/2026 
+*/
+
 package com.ejemplo.gimnasio.security;
 
 import org.springframework.beans.factory.annotation.Value;
